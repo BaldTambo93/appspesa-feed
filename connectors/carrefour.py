@@ -442,8 +442,8 @@ class CarrefourConnector(BaseConnector):
 
             await self.human_pause(1.2, 2.1)
 
-            # La conferma della fascia oraria richiede login: si sceglie "Scegli pi? tardi"
-            # DENTRO la scheda del punto vendita attivo (in pagina ci sono pi? schede/modali
+            # La conferma della fascia oraria richiede login: si sceglie "Scegli più tardi"
+            # DENTRO la scheda del punto vendita attivo (in pagina ci sono più schede/modali
             # con lo stesso pulsante: cliccare l'ultimo del DOM confermava un altro negozio).
             clicked_later = False
             for _ in range(10):
@@ -453,7 +453,7 @@ class CarrefourConnector(BaseConnector):
                     await page.evaluate(
                         """() => {
                             const vis = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
-                            const isLater = e => /scegli pi[u?] tardi/i.test(((e.innerText || e.value || '') + ''));
+                            const isLater = e => /scegli pi[uù] tardi/i.test(((e.innerText || e.value || '') + ''));
                             const pick = root => Array.from(root.querySelectorAll("button, a, input[type='submit']"))
                                 .filter(e => vis(e) && isLater(e));
                             const active = document.querySelector('.store-card.active, .js-store-card.active, .store-card-wrapper.active, .carrefour-iper.active, .carrefour-market.active, .carrefour-express.active');
@@ -471,7 +471,7 @@ class CarrefourConnector(BaseConnector):
                     break
                 await asyncio.sleep(1.0)
             if clicked_later:
-                self.logger.info("[carrefour] Fascia oraria rimandata ('Scegli pi? tardi'): nessun login necessario per il punto vendita.")
+                self.logger.info("[carrefour] Fascia oraria rimandata ('Scegli più tardi'): nessun login necessario per il punto vendita.")
 
             deadline = time.monotonic() + 15.0
             while time.monotonic() < deadline:
