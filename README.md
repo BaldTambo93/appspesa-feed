@@ -39,6 +39,7 @@ python main.py --mode full_catalog --publish
 - `mode`: `full_catalog` (default) o `queries_only`
 - `caps`: lista CAP (Multi-CAP)
 - `enabled_connectors`: catene e-commerce
+- `skip_connectors`: catene e-commerce temporaneamente saltate (default `["esselunga"]` finché il sito non è raggiungibile); i loro checkpoint esistenti restano comunque nel feed
 - `enabled_flyers`: estrattori volantini (`lidl`, `eurospin`, `penny`, `ins`, `md`, `aldi`)
 - `manual_fallback`: `false` per run non presidiati
 - `checkpoints_dir`, `output_file`, `output_gz_file`

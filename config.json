@@ -36,6 +36,9 @@
     "cosicomodo",
     "pam"
   ],
+  "skip_connectors": [
+    "esselunga"
+  ],
   "enabled_flyers": [
     "lidl",
     "eurospin",

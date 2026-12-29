@@ -71,6 +71,9 @@ DEFAULT_CONFIG: dict = {
     "cap": "21021",
     "categories_or_queries": [],
     "enabled_connectors": ["conad", "esselunga"],
+    # Connettori temporaneamente saltati (es. sito irraggiungibile): i loro checkpoint
+    # esistenti restano comunque inclusi nel feed finale.
+    "skip_connectors": [],
     # Estrattori volantini digitali / vetrine promozionali (discount e insegne senza e-commerce).
     "enabled_flyers": [],
     # Timeout per singola insegna volantini (secondi).
@@ -214,6 +217,14 @@ def load_config(config_path: Path) -> dict:
     if not isinstance(enabled, list):
         raise ValueError("'enabled_connectors' deve essere una lista di nomi connettore")
     cfg["enabled_connectors"] = [str(c).strip().lower() for c in enabled if str(c).strip()]
+    raw_skip = cfg.get("skip_connectors")
+    if raw_skip is None:
+        raw_skip = []
+    elif isinstance(raw_skip, str):
+        raw_skip = [part for part in re.split(r"[,;\s]+", raw_skip) if part.strip()]
+    if not isinstance(raw_skip, list):
+        raise ValueError("'skip_connectors' deve essere una lista di nomi connettore")
+    cfg["skip_connectors"] = [str(c).strip().lower() for c in raw_skip if str(c).strip()]
 
     raw_flyers = cfg.get("enabled_flyers")
     if raw_flyers is None:
@@ -1141,7 +1152,11 @@ async def run_feed(
     caps: list[str] = list(cfg.get("caps") or [cfg["cap"]])
     multi_cap = len(caps) > 1
     queries: list[str] = cfg["categories_or_queries"]
-    enabled: list[str] = [] if flyers_only else list(cfg["enabled_connectors"])
+    configured_enabled: list[str] = list(cfg["enabled_connectors"])
+    skip_connectors = {str(c).strip().lower() for c in (cfg.get("skip_connectors") or [])}
+    enabled: list[str] = (
+        [] if flyers_only else [c for c in configured_enabled if str(c).strip().lower() not in skip_connectors]
+    )
     enabled_flyers: list[str] = list(cfg.get("enabled_flyers") or [])
     max_items = int(cfg["max_items_per_query"])
     headless = bool(cfg["headless"]) if headless_override is None else bool(headless_override)
@@ -1165,6 +1180,14 @@ async def run_feed(
         logger.info(f"Modalità estrazione: full_catalog (checkpoint in {checkpoints_dir}, output minificato + .gz)")
         if enabled_flyers:
             logger.info("Volantini digitali abilitati: " + ", ".join(enabled_flyers))
+    if not flyers_only and skip_connectors:
+        skipped = [c for c in configured_enabled if c in skip_connectors]
+        if skipped:
+            logger.info(
+                "Connettori saltati da config (skip_connectors): "
+                + ", ".join(skipped)
+                + " (i checkpoint esistenti restano inclusi nel feed)"
+            )
 
     if headless:
         logger.warn(
@@ -1534,8 +1557,9 @@ async def run_feed(
         items_source = list(merged.values())
     elif full_catalog:
         # Unisce tutti i checkpoint di questa esecuzione (catene x CAP + volantini) e deduplica per id.
+        # Usa configured_enabled (non enabled): anche i connettori in skip_connectors mantengono i dati gia' salvati.
         checkpoint_chains: list[str] = []
-        for chain in enabled:
+        for chain in configured_enabled:
             cls = get_connector(chain)
             checkpoint_chains.append(str((getattr(cls, "chain_id", "") if cls else "") or chain))
         for flyer_id in resolve_flyer_chain_ids(enabled_flyers):
