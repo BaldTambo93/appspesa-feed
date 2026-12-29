@@ -53,3 +53,25 @@ Prima di pubblicare viene controllato automaticamente che:
 - il feed non cali oltre `publish_max_drop_percent` rispetto all'ultima versione pubblicata (salvo `publish_allow_shrink: true`)
 
 In caso di errore la pubblicazione viene annullata (exit code 3) ma i file locali restano salvati.
+
+## Test automatici
+
+```powershell
+python -m unittest discover -s tests -t . -v
+```
+
+I test coprono il modello `CatalogOfferItem`, i parser/helper dei volantini e la validazione pre-pubblicazione. La GitHub Action `.github/workflows/tests.yml` li esegue a ogni push su `main`.
+
+## Monitoraggio feed
+
+```powershell
+python controlla_feed.py
+```
+
+Controlla schema, duplicati, presenza prodotti per catena, freschezza (`max-age-days`) e stampa `ESITO: OK` oppure exit code 1 con l'elenco anomalie.
+
+## Aggiornamento automatico volantini
+
+- `aggiorna_volantini_e_pubblica.bat`: aggiorna solo i volantini, poi `--merge-only --publish` (nessun browser e-commerce); log in `output/scheduled_flyers.log`.
+- `installa_schedulazione_volantini.ps1`: registra l'attività pianificata Windows (lunedì e giovedì alle 09:00, solo a utente connesso).
+- `rimuovi_schedulazione_volantini.ps1`: rimuove l'attività pianificata.

@@ -30,7 +30,9 @@ def resolve_flyer_chain_ids(enabled_flyers: list[str] | tuple[str, ...]) -> list
     out: list[str] = []
     for name in enabled_flyers or []:
         cls = get_flyer_extractor(name)
-        cid = str((getattr(cls, "chain_id", "") if cls else "") or name or "").strip().lower()
+        if cls is None:
+            continue
+        cid = str(getattr(cls, "chain_id", "") or name or "").strip().lower()
         if cid and cid not in out:
             out.append(cid)
     return out

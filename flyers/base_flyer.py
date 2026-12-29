@@ -44,6 +44,14 @@ from models import CatalogOfferItem, build_item_id
 # compatibili con le macro-categorie del feed (main.py) senza dipendere dai menu
 # e-commerce e senza falsi positivi di substring (es. "piante" -> "te" -> Caffe).
 _FLYER_CATEGORY_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
+    # regole piu' specifiche per nomi/ricorrenze tipiche dei volantini
+    (("edamame", "friarielli", "grigliatissima", "vegetali grigliati"), "Ortofrutta"),
+    (("fiocchi di avena", "avena", "focaccell", "focaccin", "girotond", "pufulet", "bretzel", "brezel", "sfogli", "sticks", "snickers", "panini", "panino", "bauletto", "crostin", "grissin", "tarall", "salatini", "patatine", "chips", "pop corn", "popcorn", "wafer", "biscott", "merendine", "cornetto", "brioche", "croissant", "muffin", "cioccolat", "caramelle", "dolci", "torta", "pandoro", "panettone", "colomba", "cereali", "muesli"), "Pane, colazione e dolci"),
+    (("chino", "chinò", "cocktail", "bevanda", "bevande", "energy", "energetica", "the zero", "thè", "succhi", "nettare", "bibita", "bibite", "acqua", "birra", "vino", "spumante", "prosecco", "liquore", "aperitivo", "spritz"), "Bevande"),
+    (("bacon", "polpettone", "salsiccia", "prosciutto", "salame", "salumi", "carne", "pollo", "manzo", "maiale", "tacchino"), "Carni e salumi"),
+    (("giocattol", "gioco", "giochi", "bambola", "bambole", "peluche", "puzzle", "costruzioni", "torre oscillante", "creativita", "bambin", "infanzia"), "Bimbo e giocattoli"),
+    (("friggitrice", "asciugamani", "telo", "caraffa", "contenitor", "sacchett", "shaker", "bilancia", "asciugacapelli", "meteorologica", "elettrodomestic", "padella", "pentola", "utensil", "casa", "arredo", "cucina", "casalingh", "bagno", "giardino", "fai da te", "decorazion", "addobb", "tessile", "moda", "abbigliamento", "accessori", "sport", "tempo libero", "elettronica", "calze", "calzini", "pantalon", "pullover", "maglia", "giacca", "vestaglia", "pantofol", "scarpon", "scarpe", "biraghini", "tappet", "yoga", "fitness", "manubr", "kettlebell", "pedana", "maschera", "crema corpo", "crema mani", "crema viso", "siero", "profumo", "carta forno", "carta da forno"), "Casa e persona"),
+    (("tofu", "seitan", "tempeh", "vegano", "vegan"), "Dispensa"),
     (("bimbo", "bimba", "bambin", "infanzia", "giocattol", "giocattoli", "gioco", "giochi", "bambola", "puzzle", "peluche", "passeggino", "biberon", "ciuccio", "pannolin", "costruzioni", "action figure"), "Bimbo e giocattoli"),
     (("animale", "animali", "cane", "cani", "gatto", "gatti", "lettiera", "croccantin", "cibo per cani", "cibo per gatti", "pet "), "Animali"),
     (("integratore", "integratori", "vitamin", "proteine", "benessere", "dietetic", "senza glutine", "senza lattosio", "farmaco", "cerott", "bendaggi", "disinfettant", "termometro", "siring", "profilattic", "collirio", "pastigli", "antiossidant", "depurativ", "drenant"), "Salute e benessere"),
