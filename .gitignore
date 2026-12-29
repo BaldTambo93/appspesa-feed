@@ -1,0 +1,31 @@
+# --- Python / ambiente locale ---
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# --- Profili browser e segreti locali (mai su Git) ---
+browser_profile_chrome/
+browser_profile/
+.env
+*.env
+
+# --- Log ---
+*.log
+
+# --- Output: pubblichiamo SOLO il feed Gzip leggero ---
+output/*
+!output/price_feed.json.gz
+output/checkpoints/
+output/*_test_*
+output/price_feed.json
+output/debug/
+output/selector_report.json
+output/run_log.txt
+
+# --- Sistema / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
